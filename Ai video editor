@@ -1,0 +1,2636 @@
+#!/usr/bin/env sh
+# Gradle wrapper script for Unix
+
+APP_NAME="Gradle"
+APP_BASE_NAME=`basename "$0"`
+
+# Add default JVM options here
+DEFAULT_JVM_OPTS='"-Xmx64m" "-Xms64m"'
+
+# Use the maximum available, or set MAX_FD != -1 to use that value.
+MAX_FD="maximum"
+
+warn () {
+    echo "$*"
+}
+
+die () {
+    echo
+    echo "$*"
+    echo
+    exit 1
+}
+
+# Attempt to set APP_HOME
+PRG="$0"
+while [ -h "$PRG" ] ; do
+    ls=`ls -ld "$PRG"`
+    link=`expr "$ls" : '.*-> \(.*\)$'`
+    if expr "$link" : '/.*' > /dev/null; then
+        PRG="$link"
+    else
+        PRG=`dirname "$PRG"`"/$link"
+    fi
+done
+SAVED="`pwd`"
+cd "`dirname \"$PRG\"`/" >/dev/null
+APP_HOME="`pwd -P`"
+cd "$SAVED" >/dev/null
+
+CLASSPATH=$APP_HOME/gradle/wrapper/gradle-wrapper.jar
+
+# Determine the Java command to use to start the JVM.
+if [ -n "$JAVA_HOME" ] ; then
+    if [ -x "$JAVA_HOME/jre/sh/java" ] ; then
+        JAVACMD="$JAVA_HOME/jre/sh/java"
+    else
+        JAVACMD="$JAVA_HOME/bin/java"
+    fi
+    if [ ! -x "$JAVACMD" ] ; then
+        die "ERROR: JAVA_HOME is set to an invalid directory: $JAVA_HOME"
+    fi
+else
+    JAVACMD="java"
+    which java >/dev/null 2>&1 || die "ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH."
+fi
+
+exec "$JAVACMD" $DEFAULT_JVM_OPTS $JAVA_OPTS $GRADLE_OPTS \
+    "-Dorg.gradle.appname=$APP_BASE_NAME" \
+    -classpath "$CLASSPATH" \
+    org.gradle.wrapper.GradleWrapperMain \
+    "$@"
+
+# 🎬 AI Video Editor — Claude + FFmpeg + Voice
+
+A real video editor for Android, powered by:
+- **Claude AI** → understands your voice commands
+- **FFmpeg** → actually processes video (same engine as CapCut)
+- **Speech Recognition** → talk to edit
+
+---
+
+## ⚡ STEP-BY-STEP: Push to GitHub & Get Your APK
+
+### STEP 1 — Create a GitHub Account (if you don't have one)
+1. Go to **github.com** on your phone browser
+2. Sign up (free)
+
+---
+
+### STEP 2 — Create a New Repository
+1. On GitHub, tap **+** → **New repository**
+2. Name it: `ai-video-editor`
+3. Set to **Public**
+4. **DO NOT** add README or .gitignore
+5. Tap **Create repository**
+6. **Copy the repository URL** (looks like: `https://github.com/YOURNAME/ai-video-editor.git`)
+
+---
+
+### STEP 3 — Install Git on Your Phone
+
+**Option A: Termux (Android)**
+1. Install [Termux from F-Droid](https://f-droid.org/packages/com.termux/) *(NOT Play Store version)*
+2. Open Termux and run:
+```bash
+pkg update && pkg install git -y
+```
+
+**Option B: Use GitHub Desktop (easier)**
+- Install GitHub Desktop app on a computer
+
+---
+
+### STEP 4 — Add Your Claude API Key
+1. Open file: `lib/services/ai_command_service.dart`
+2. Find line: `static const String _apiKey = 'YOUR_CLAUDE_API_KEY_HERE';`
+3. Replace with your real key from: https://console.anthropic.com/
+4. Save the file
+
+> Without API key: App still works with built-in fallback commands!
+
+---
+
+### STEP 5 — Push Code to GitHub (from Termux/phone)
+
+```bash
+# Navigate to the project folder
+cd /path/to/flutter_video_editor
+
+# Initialize git
+git init
+
+# Add all files
+git add .
+
+# Commit
+git commit -m "Initial commit: AI Video Editor"
+
+# Add your GitHub repo
+git remote add origin https://github.com/YOURNAME/ai-video-editor.git
+
+# Push to GitHub
+git branch -M main
+git push -u origin main
+```
+
+When prompted for password: use a **GitHub Personal Access Token** (not your password)
+- Get one at: github.com → Settings → Developer settings → Personal access tokens → Generate new token → check "repo"
+
+---
+
+### STEP 6 — Watch GitHub Build Your APK
+1. Go to your repo on GitHub
+2. Tap **Actions** tab
+3. You'll see "Build APK" workflow running (takes 5-10 minutes)
+4. When it shows ✅ green checkmark → your APK is ready!
+
+---
+
+### STEP 7 — Download & Install APK
+1. In GitHub → Actions → click the completed build
+2. Scroll down to **Artifacts** section
+3. Tap **AI-Video-Editor-APK** → downloads a .zip
+4. Unzip → get the `.apk` file
+5. On your phone: **Settings → Security → Install unknown apps → Allow**
+6. Open the APK → Install → Open!
+
+**OR** if releases are created (on push to main):
+- Go to your repo → **Releases** section → download APK directly
+
+---
+
+## 🎤 How to Use the App
+
+### Voice Commands (tap the big button and speak):
+| Say this | What happens |
+|----------|-------------|
+| "Make it black and white" | Grayscale filter |
+| "Speed it up" | 2x speed |
+| "Make it slow motion" | 0.5x speed |
+| "Add text Hello World" | Text overlay |
+| "Trim from 5 to 30 seconds" | Cuts video |
+| "Apply vintage filter" | Vintage look |
+| "Make it cinematic" | Cinematic color grade |
+| "Remove the audio" | Mutes video |
+| "Flip it horizontally" | Mirror flip |
+| "Rotate the video" | 90° rotation |
+| "Reverse the video" | Plays backwards |
+| "Blur the video" | Blur effect |
+| "Make it brighter" | Brightness boost |
+
+### Quick Edit Buttons:
+- Tap any button for instant one-tap edits
+
+### Trim:
+- Use the TRIM tab to cut specific time ranges
+
+### Save:
+- Tap **SAVE** button → automatically saves to your gallery
+
+---
+
+## 🏗️ Architecture
+
+```
+User speaks
+    ↓
+Android SpeechRecognizer (speech_to_text package)
+    ↓
+Voice text → Claude API (claude-sonnet-4-20250514)
+    ↓  
+Claude understands intent → returns FFmpeg command
+    ↓
+FFmpeg Kit processes the actual video file
+    ↓
+New video file → shown in player
+    ↓
+User taps SAVE → saved to gallery
+```
+
+---
+
+## 📁 Project Structure
+
+```
+lib/
+├── main.dart                         # App entry point
+├── screens/
+│   ├── home_screen.dart              # Upload video screen
+│   └── editor_screen.dart           # Main editor (voice + AI + FFmpeg)
+├── services/
+│   ├── ai_command_service.dart       # Claude API integration
+│   ├── ffmpeg_service.dart           # All FFmpeg operations
+│   └── voice_service.dart           # Speech recognition
+└── widgets/
+    ├── voice_button.dart             # Animated mic button
+    ├── processing_overlay.dart       # Processing UI
+    ├── quick_edit_panel.dart         # One-tap edit buttons
+    ├── trim_panel.dart               # Video trimming UI
+    └── command_history_panel.dart    # Edit history
+
+.github/
+└── workflows/
+    └── build_apk.yml                 # Auto-builds APK on GitHub
+```
+
+---
+
+## 🔧 Customization
+
+### Add more filters:
+In `ffmpeg_service.dart`, add to the `filters` map:
+```dart
+'neon': 'colorbalance=rs=0.5:gs=-0.2:bs=0.5,eq=saturation=2',
+'dramatic': 'eq=contrast=1.5:brightness=-0.05,vignette',
+```
+
+### Add more voice commands:
+In `ai_command_service.dart`, the system prompt tells Claude what to do.
+Just describe new capabilities in the prompt!
+
+### Change AI model:
+In `ai_command_service.dart`:
+```dart
+'model': 'claude-opus-4-20250514',  // Most powerful
+'model': 'claude-haiku-4-5-20251001', // Fastest/cheapest
+```
+
+---
+
+## ⚠️ Troubleshooting
+
+**Build fails?**
+- Check Actions tab for error logs
+- Most common: Java version mismatch → already handled in workflow
+
+**App crashes on open?**
+- Make sure minSdkVersion is 24 in build.gradle
+- FFmpeg requires Android 7.0+
+
+**Voice not working?**
+- Grant microphone permission when asked
+- Speak clearly in English
+
+**AI commands not working?**
+- Check your API key is set correctly
+- App still works with built-in fallback for basic commands
+
+**Video not processing?**
+- Try a shorter/smaller video first
+- Check storage permissions are granted
+
+---
+
+## 📦 Key Dependencies
+
+| Package | Version | Purpose |
+|---------|---------|---------|
+| ffmpeg_kit_flutter_full_gpl | 6.0.3 | Real video processing |
+| speech_to_text | 6.6.0 | Voice recognition |
+| video_player | 2.8.2 | Video preview |
+| http | 1.2.1 | Claude API calls |
+| file_picker | 8.0.3 | Video file picker |
+| image_gallery_saver | 2.0.3 | Save to gallery |
+| flutter_animate | 4.5.0 | Animations |
+| google_fonts | 6.2.1 | Typography |
+
+---
+
+*Built with Flutter + Claude AI + FFmpeg*
+
+distributionBase=GRADLE_USER_HOME
+distributionPath=wrapper/dists
+zipStoreBase=GRADLE_USER_HOME
+zipStorePath=wrapper/dists
+distributionUrl=https\://services.gradle.org/distributions/gradle-8.3-all.zip
+
+package com.aivideo.editor
+
+import io.flutter.embedding.android.FlutterActivity
+
+class MainActivity: FlutterActivity()
+
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">?android:colorBackground</item>
+    </style>
+</resources>
+
+include ':app'
+
+def localPropertiesFile = new File(rootProject.projectDir, "local.properties")
+def properties = new Properties()
+
+assert localPropertiesFile.exists()
+localPropertiesFile.withReader("UTF-8") { reader -> properties.load(reader) }
+
+def flutterSdkPath = properties.getProperty("flutter.sdk")
+assert flutterSdkPath != null, "flutter.sdk not set in local.properties"
+apply from: "$flutterSdkPath/packages/flutter_tools/gradle/app_plugin_loader.gradle"
+
+org.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8
+android.useAndroidX=true
+android.enableJetifier=true
+android.enableR8.fullMode=false
+
+buildscript {
+    ext.kotlin_version = '1.9.10'
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.1.0'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = '../build'
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+subprojects {
+    project.evaluationDependsOn(':app')
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}
+
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withReader('UTF-8') { reader ->
+        localProperties.load(reader)
+    }
+}
+
+def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
+if (flutterVersionCode == null) {
+    flutterVersionCode = '1'
+}
+
+def flutterVersionName = localProperties.getProperty('flutter.versionName')
+if (flutterVersionName == null) {
+    flutterVersionName = '1.0'
+}
+
+android {
+    namespace "com.aivideo.editor"
+    compileSdk 34
+    ndkVersion "25.1.8937393"
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
+    }
+
+    defaultConfig {
+        applicationId "com.aivideo.editor"
+        minSdkVersion 24
+        targetSdkVersion 34
+        versionCode flutterVersionCode.toInteger()
+        versionName flutterVersionName
+        // Required for FFmpeg
+        multiDexEnabled true
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+            shrinkResources false
+        }
+        debug {
+            applicationIdSuffix ".debug"
+        }
+    }
+}
+
+flutter {
+    source '../..'
+}
+
+dependencies {
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
+    implementation 'androidx.multidex:multidex:2.0.1'
+}
+
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Permissions -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
+
+    <!-- For video gallery saving on Android 10+ -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+
+    <application
+        android:label="AI Video Editor"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true"
+        android:requestLegacyExternalStorage="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme"/>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2"/>
+    </application>
+
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PICK" />
+        </intent>
+    </queries>
+</manifest>
+
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../screens/editor_screen.dart';
+
+class CommandHistoryPanel extends StatelessWidget {
+  final List<AppliedCommand> history;
+
+  const CommandHistoryPanel({super.key, required this.history});
+
+  @override
+  Widget build(BuildContext context) {
+    if (history.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.history, color: Colors.white24, size: 48),
+            const SizedBox(height: 16),
+            Text(
+              'No edits applied yet',
+              style: GoogleFonts.spaceMono(
+                fontSize: 14,
+                color: Colors.white38,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Use voice commands or quick edit',
+              style: GoogleFonts.spaceMono(
+                fontSize: 11,
+                color: Colors.white24,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: history.length,
+      itemBuilder: (context, index) {
+        final item = history[history.length - 1 - index]; // reverse order
+        return Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: const Color(0xFF12121A),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white10),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF6C63FF).withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.check,
+                  color: Color(0xFF6C63FF),
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.description,
+                      style: GoogleFonts.spaceMono(
+                        fontSize: 12,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      _formatTime(item.timestamp),
+                      style: GoogleFonts.spaceMono(
+                        fontSize: 10,
+                        color: Colors.white38,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white10,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  item.action.toUpperCase(),
+                  style: GoogleFonts.spaceMono(
+                    fontSize: 9,
+                    color: Colors.white54,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  String _formatTime(DateTime dt) {
+    return '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+  }
+}
+
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class TrimPanel extends StatefulWidget {
+  final String videoPath;
+  final Function(double start, double end) onTrim;
+
+  const TrimPanel({
+    super.key,
+    required this.videoPath,
+    required this.onTrim,
+  });
+
+  @override
+  State<TrimPanel> createState() => _TrimPanelState();
+}
+
+class _TrimPanelState extends State<TrimPanel> {
+  double _startSec = 0;
+  double _endSec = 30;
+  double _maxDuration = 60;
+
+  String _formatTime(double secs) {
+    final m = secs ~/ 60;
+    final s = (secs % 60).toStringAsFixed(0).padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'TRIM VIDEO',
+            style: GoogleFonts.spaceMono(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+              letterSpacing: 2,
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          // Start time
+          _SliderRow(
+            label: 'Start',
+            value: _startSec,
+            min: 0,
+            max: _maxDuration - 1,
+            color: const Color(0xFF6C63FF),
+            formatted: _formatTime(_startSec),
+            onChanged: (v) {
+              setState(() => _startSec = v.clamp(0, _endSec - 1));
+            },
+          ),
+
+          const SizedBox(height: 16),
+
+          // End time
+          _SliderRow(
+            label: 'End',
+            value: _endSec,
+            min: 1,
+            max: _maxDuration,
+            color: const Color(0xFF00E5FF),
+            formatted: _formatTime(_endSec),
+            onChanged: (v) {
+              setState(() => _endSec = v.clamp(_startSec + 1, _maxDuration));
+            },
+          ),
+
+          const SizedBox(height: 8),
+
+          Text(
+            'Duration: ${_formatTime(_endSec - _startSec)}',
+            style: GoogleFonts.spaceMono(
+              fontSize: 12,
+              color: Colors.white38,
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => widget.onTrim(_startSec, _endSec),
+              icon: const Icon(Icons.cut),
+              label: Text(
+                'APPLY TRIM',
+                style: GoogleFonts.spaceMono(
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF6C63FF),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF12121A),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white10),
+            ),
+            child: Text(
+              '💡 Tip: Or just say "trim from 5 to 30 seconds" using Voice Commands above!',
+              style: GoogleFonts.spaceMono(
+                fontSize: 11,
+                color: Colors.white38,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SliderRow extends StatelessWidget {
+  final String label;
+  final double value;
+  final double min;
+  final double max;
+  final Color color;
+  final String formatted;
+  final ValueChanged<double> onChanged;
+
+  const _SliderRow({
+    required this.label,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.color,
+    required this.formatted,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 40,
+          child: Text(
+            label,
+            style: GoogleFonts.spaceMono(fontSize: 11, color: Colors.white54),
+          ),
+        ),
+        Expanded(
+          child: SliderTheme(
+            data: SliderThemeData(
+              activeTrackColor: color,
+              inactiveTrackColor: Colors.white12,
+              thumbColor: color,
+              overlayColor: color.withOpacity(0.2),
+            ),
+            child: Slider(
+              value: value,
+              min: min,
+              max: max,
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 40,
+          child: Text(
+            formatted,
+            style: GoogleFonts.spaceMono(fontSize: 11, color: color),
+            textAlign: TextAlign.right,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class QuickEditPanel extends StatelessWidget {
+  final Function(String, [Map<String, dynamic>?]) onEdit;
+
+  const QuickEditPanel({super.key, required this.onEdit});
+
+  static const List<_EditButton> _edits = [
+    _EditButton(Icons.camera, 'B&W', 'grayscale', Color(0xFF666677)),
+    _EditButton(Icons.speed, '2x Speed', 'speed_2x', Color(0xFF6C63FF)),
+    _EditButton(Icons.slow_motion_video, '0.5x', 'slow_half', Color(0xFF9B59B6)),
+    _EditButton(Icons.auto_fix_high, 'Vintage', 'vintage', Color(0xFFE67E22)),
+    _EditButton(Icons.movie, 'Cinematic', 'cinematic', Color(0xFF2980B9)),
+    _EditButton(Icons.flip, 'Flip', 'flip', Color(0xFF27AE60)),
+    _EditButton(Icons.rotate_90_degrees_ccw, 'Rotate', 'rotate', Color(0xFFE74C3C)),
+    _EditButton(Icons.volume_off, 'Mute', 'mute', Color(0xFF7F8C8D)),
+    _EditButton(Icons.replay, 'Reverse', 'reverse', Color(0xFF16A085)),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.count(
+      crossAxisCount: 3,
+      padding: const EdgeInsets.all(16),
+      crossAxisSpacing: 10,
+      mainAxisSpacing: 10,
+      childAspectRatio: 1.1,
+      children: _edits.map((edit) {
+        return _EditTile(
+          edit: edit,
+          onTap: () => onEdit(edit.action),
+        );
+      }).toList(),
+    );
+  }
+}
+
+class _EditButton {
+  final IconData icon;
+  final String label;
+  final String action;
+  final Color color;
+  const _EditButton(this.icon, this.label, this.action, this.color);
+}
+
+class _EditTile extends StatelessWidget {
+  final _EditButton edit;
+  final VoidCallback onTap;
+
+  const _EditTile({required this.edit, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFF12121A),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: edit.color.withOpacity(0.3)),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: edit.color.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(edit.icon, color: edit.color, size: 22),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              edit.label,
+              style: GoogleFonts.spaceMono(
+                fontSize: 10,
+                color: Colors.white70,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class ProcessingOverlay extends StatelessWidget {
+  final double progress;
+  final String message;
+
+  const ProcessingOverlay({
+    super.key,
+    required this.progress,
+    required this.message,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.black.withOpacity(0.85),
+      child: Center(
+        child: Container(
+          margin: const EdgeInsets.all(32),
+          padding: const EdgeInsets.all(32),
+          decoration: BoxDecoration(
+            color: const Color(0xFF12121A),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: const Color(0xFF6C63FF).withOpacity(0.5)),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF6C63FF).withOpacity(0.3),
+                blurRadius: 40,
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // FFmpeg logo / icon
+              Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF6C63FF), Color(0xFF00E5FF)],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Icon(
+                  Icons.movie_creation,
+                  color: Colors.white,
+                  size: 32,
+                ),
+              )
+                  .animate(onPlay: (c) => c.repeat())
+                  .shimmer(duration: 1200.ms, color: Colors.white30),
+
+              const SizedBox(height: 20),
+
+              Text(
+                'FFmpeg Processing',
+                style: GoogleFonts.spaceMono(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              Text(
+                message,
+                style: GoogleFonts.spaceMono(
+                  fontSize: 11,
+                  color: Colors.white54,
+                ),
+                textAlign: TextAlign.center,
+              ),
+
+              const SizedBox(height: 24),
+
+              // Progress bar
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: progress > 0 ? progress : null,
+                  backgroundColor: Colors.white10,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFF6C63FF),
+                  ),
+                  minHeight: 6,
+                ),
+              ),
+
+              const SizedBox(height: 10),
+
+              Text(
+                progress > 0
+                    ? '${(progress * 100).toInt()}%'
+                    : 'Processing...',
+                style: GoogleFonts.spaceMono(
+                  fontSize: 12,
+                  color: const Color(0xFF6C63FF),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class VoiceButton extends StatelessWidget {
+  final bool isListening;
+  final VoidCallback onStart;
+  final VoidCallback onStop;
+
+  const VoiceButton({
+    super.key,
+    required this.isListening,
+    required this.onStart,
+    required this.onStop,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: isListening ? onStop : onStart,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        width: double.infinity,
+        height: 56,
+        decoration: BoxDecoration(
+          gradient: isListening
+              ? const LinearGradient(
+                  colors: [Color(0xFFFF4458), Color(0xFFFF6B6B)],
+                )
+              : const LinearGradient(
+                  colors: [Color(0xFF6C63FF), Color(0xFF00E5FF)],
+                ),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: (isListening ? Colors.red : const Color(0xFF6C63FF))
+                  .withOpacity(0.4),
+              blurRadius: 20,
+              spreadRadius: 2,
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              isListening ? Icons.stop : Icons.mic,
+              color: Colors.white,
+              size: 22,
+            ),
+            const SizedBox(width: 10),
+            Text(
+              isListening ? 'LISTENING... TAP TO STOP' : 'TAP TO SPEAK YOUR EDIT',
+              style: GoogleFonts.spaceMono(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+                letterSpacing: 1,
+              ),
+            ),
+            if (isListening) ...[
+              const SizedBox(width: 12),
+              _PulseDot(),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PulseDot extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 8,
+      height: 8,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+      ),
+    )
+        .animate(onPlay: (c) => c.repeat())
+        .scale(
+          begin: const Offset(1, 1),
+          end: const Offset(1.8, 1.8),
+          duration: 600.ms,
+        )
+        .then()
+        .scale(
+          begin: const Offset(1.8, 1.8),
+          end: const Offset(1, 1),
+          duration: 600.ms,
+        );
+  }
+}
+
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:video_player/video_player.dart';
+import '../services/ai_command_service.dart';
+import '../services/ffmpeg_service.dart';
+import '../services/voice_service.dart';
+import '../widgets/voice_button.dart';
+import '../widgets/command_history_panel.dart';
+import '../widgets/processing_overlay.dart';
+import '../widgets/quick_edit_panel.dart';
+import '../widgets/trim_panel.dart';
+
+class EditorScreen extends StatefulWidget {
+  final String videoPath;
+  const EditorScreen({super.key, required this.videoPath});
+
+  @override
+  State<EditorScreen> createState() => _EditorScreenState();
+}
+
+class _EditorScreenState extends State<EditorScreen>
+    with TickerProviderStateMixin {
+  late VideoPlayerController _videoController;
+  bool _videoInitialized = false;
+
+  // Current working video path (changes after each edit)
+  late String _currentVideoPath;
+
+  // Processing state
+  bool _isListening = false;
+  bool _isProcessing = false;
+  double _processingProgress = 0;
+  String _processingMessage = '';
+  String _statusMessage = 'Ready to edit';
+  String _voiceText = '';
+
+  // History of commands applied
+  final List<AppliedCommand> _commandHistory = [];
+
+  // Tab controller
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentVideoPath = widget.videoPath;
+    _tabController = TabController(length: 3, vsync: this);
+    _initVideo(_currentVideoPath);
+    VoiceService.initialize();
+  }
+
+  @override
+  void dispose() {
+    _videoController.dispose();
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _initVideo(String path) async {
+    if (_videoInitialized) {
+      await _videoController.dispose();
+    }
+    _videoController = VideoPlayerController.file(File(path));
+    await _videoController.initialize();
+    _videoController.setLooping(true);
+    if (mounted) {
+      setState(() => _videoInitialized = true);
+    }
+  }
+
+  // ─── VOICE ───────────────────────────────────────────────────
+  Future<void> _startListening() async {
+    setState(() {
+      _isListening = true;
+      _voiceText = 'Listening...';
+      _statusMessage = '🎤 Speak your edit command';
+    });
+
+    await VoiceService.startListening(
+      onResult: (text) {
+        setState(() => _voiceText = text);
+        _processVoiceCommand(text);
+      },
+      onDone: () {
+        setState(() => _isListening = false);
+      },
+      onError: (error) {
+        setState(() {
+          _isListening = false;
+          _statusMessage = '❌ $error';
+          _voiceText = '';
+        });
+      },
+    );
+  }
+
+  Future<void> _stopListening() async {
+    await VoiceService.stopListening();
+    setState(() => _isListening = false);
+  }
+
+  // ─── AI COMMAND PROCESSING ────────────────────────────────────
+  Future<void> _processVoiceCommand(String text) async {
+    if (text.isEmpty) return;
+
+    setState(() {
+      _statusMessage = '🧠 Claude is thinking...';
+      _voiceText = '"$text"';
+    });
+
+    final command = await AICommandService.interpretCommand(text);
+
+    if (command == null) {
+      setState(() {
+        _statusMessage = "❓ Couldn't understand that. Try again.";
+      });
+      return;
+    }
+
+    setState(() {
+      _statusMessage = '✨ ${command.humanDescription}';
+    });
+
+    await _applyFFmpegCommand(command);
+  }
+
+  // ─── FFMPEG EXECUTION ─────────────────────────────────────────
+  Future<void> _applyFFmpegCommand(VideoCommand command) async {
+    setState(() {
+      _isProcessing = true;
+      _processingProgress = 0;
+      _processingMessage = command.humanDescription;
+    });
+
+    final result = await FFmpegService.runRawCommand(
+      inputPath: _currentVideoPath,
+      ffmpegArgs: command.ffmpegCommand,
+      onProgress: (p) {
+        if (mounted) setState(() => _processingProgress = p);
+      },
+    );
+
+    if (result.success && result.outputPath != null) {
+      _currentVideoPath = result.outputPath!;
+      await _initVideo(_currentVideoPath);
+
+      _commandHistory.add(AppliedCommand(
+        description: command.humanDescription,
+        action: command.action,
+        timestamp: DateTime.now(),
+        ffmpegArgs: command.ffmpegCommand,
+      ));
+
+      setState(() {
+        _isProcessing = false;
+        _statusMessage = '✅ Done! ${command.humanDescription}';
+      });
+
+      _showSuccessSnackbar(command.humanDescription);
+    } else {
+      setState(() {
+        _isProcessing = false;
+        _statusMessage = '❌ Processing failed. Try a different command.';
+      });
+      _showErrorSnackbar(result.error ?? 'Unknown error');
+    }
+  }
+
+  // ─── QUICK EDIT SHORTCUTS ─────────────────────────────────────
+  Future<void> _applyQuickEdit(String editType, [Map<String, dynamic>? params]) async {
+    setState(() {
+      _isProcessing = true;
+      _processingProgress = 0;
+    });
+
+    ProcessingResult result;
+
+    switch (editType) {
+      case 'grayscale':
+        _processingMessage = 'Converting to black & white';
+        result = await FFmpegService.applyFilter(
+          inputPath: _currentVideoPath,
+          filterName: 'grayscale',
+          onProgress: (p) => setState(() => _processingProgress = p),
+        );
+        break;
+      case 'speed_2x':
+        _processingMessage = 'Speeding up 2x';
+        result = await FFmpegService.changeSpeed(
+          inputPath: _currentVideoPath,
+          speed: 2.0,
+          onProgress: (p) => setState(() => _processingProgress = p),
+        );
+        break;
+      case 'slow_half':
+        _processingMessage = 'Slowing down to 0.5x';
+        result = await FFmpegService.changeSpeed(
+          inputPath: _currentVideoPath,
+          speed: 0.5,
+          onProgress: (p) => setState(() => _processingProgress = p),
+        );
+        break;
+      case 'vintage':
+        _processingMessage = 'Applying vintage filter';
+        result = await FFmpegService.applyFilter(
+          inputPath: _currentVideoPath,
+          filterName: 'vintage',
+          onProgress: (p) => setState(() => _processingProgress = p),
+        );
+        break;
+      case 'cinematic':
+        _processingMessage = 'Applying cinematic look';
+        result = await FFmpegService.applyFilter(
+          inputPath: _currentVideoPath,
+          filterName: 'cinematic',
+          onProgress: (p) => setState(() => _processingProgress = p),
+        );
+        break;
+      case 'flip':
+        _processingMessage = 'Flipping horizontally';
+        result = await FFmpegService.flipVideo(
+          inputPath: _currentVideoPath,
+          horizontal: true,
+          onProgress: (p) => setState(() => _processingProgress = p),
+        );
+        break;
+      case 'rotate':
+        _processingMessage = 'Rotating 90°';
+        result = await FFmpegService.rotateVideo(
+          inputPath: _currentVideoPath,
+          degrees: 90,
+          onProgress: (p) => setState(() => _processingProgress = p),
+        );
+        break;
+      case 'mute':
+        _processingMessage = 'Removing audio';
+        result = await FFmpegService.muteVideo(
+          inputPath: _currentVideoPath,
+          onProgress: (p) => setState(() => _processingProgress = p),
+        );
+        break;
+      case 'reverse':
+        _processingMessage = 'Reversing video';
+        result = await FFmpegService.reverseVideo(
+          inputPath: _currentVideoPath,
+          onProgress: (p) => setState(() => _processingProgress = p),
+        );
+        break;
+      case 'trim':
+        _processingMessage = 'Trimming video';
+        final start = params?['start'] ?? 0.0;
+        final end = params?['end'] ?? 30.0;
+        result = await FFmpegService.trimVideo(
+          inputPath: _currentVideoPath,
+          startSec: start,
+          endSec: end,
+          onProgress: (p) => setState(() => _processingProgress = p),
+        );
+        break;
+      default:
+        setState(() => _isProcessing = false);
+        return;
+    }
+
+    if (result.success && result.outputPath != null) {
+      _currentVideoPath = result.outputPath!;
+      await _initVideo(_currentVideoPath);
+      _commandHistory.add(AppliedCommand(
+        description: _processingMessage,
+        action: editType,
+        timestamp: DateTime.now(),
+        ffmpegArgs: '',
+      ));
+      setState(() {
+        _isProcessing = false;
+        _statusMessage = '✅ $_processingMessage';
+      });
+      _showSuccessSnackbar(_processingMessage);
+    } else {
+      setState(() {
+        _isProcessing = false;
+        _statusMessage = '❌ Failed';
+      });
+      _showErrorSnackbar(result.error ?? 'Processing failed');
+    }
+  }
+
+  // ─── SAVE TO GALLERY ──────────────────────────────────────────
+  Future<void> _saveToGallery() async {
+    setState(() {
+      _isProcessing = true;
+      _processingMessage = 'Saving to gallery...';
+      _processingProgress = 0.8;
+    });
+
+    final saved = await FFmpegService.saveToGallery(_currentVideoPath);
+
+    setState(() => _isProcessing = false);
+
+    if (saved) {
+      _showSuccessSnackbar('🎉 Video saved to gallery!');
+    } else {
+      _showErrorSnackbar('Failed to save. Check storage permissions.');
+    }
+  }
+
+  void _showSuccessSnackbar(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg, style: GoogleFonts.spaceMono(fontSize: 12)),
+        backgroundColor: const Color(0xFF1DB954),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
+  void _showErrorSnackbar(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg, style: GoogleFonts.spaceMono(fontSize: 11)),
+        backgroundColor: Colors.red.shade700,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
+  // ─── BUILD ────────────────────────────────────────────────────
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF0A0A0F),
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Column(
+              children: [
+                _buildTopBar(),
+                _buildVideoPreview(),
+                _buildStatusBar(),
+                _buildVoiceSection(),
+                _buildTabBar(),
+                Expanded(child: _buildTabContent()),
+              ],
+            ),
+          ),
+          if (_isProcessing)
+            ProcessingOverlay(
+              progress: _processingProgress,
+              message: _processingMessage,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTopBar() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 18),
+            onPressed: () => Navigator.pop(context),
+          ),
+          Expanded(
+            child: Text(
+              'Editor',
+              style: GoogleFonts.spaceMono(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          // Undo button
+          if (_commandHistory.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.undo, color: Color(0xFF6C63FF)),
+              onPressed: () {
+                // Show undo not available (would need version stack)
+                _showErrorSnackbar('Undo: Re-process original video');
+              },
+            ),
+          // Save button
+          GestureDetector(
+            onTap: _saveToGallery,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF6C63FF), Color(0xFF00E5FF)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                'SAVE',
+                style: GoogleFonts.spaceMono(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVideoPreview() {
+    return Container(
+      height: 200,
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: Colors.black,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFF6C63FF).withOpacity(0.3)),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: _videoInitialized
+            ? Stack(
+                alignment: Alignment.center,
+                children: [
+                  AspectRatio(
+                    aspectRatio: _videoController.value.aspectRatio,
+                    child: VideoPlayer(_videoController),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _videoController.value.isPlaying
+                            ? _videoController.pause()
+                            : _videoController.play();
+                      });
+                    },
+                    child: Container(
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: Colors.black54,
+                        borderRadius: BorderRadius.circular(25),
+                      ),
+                      child: Icon(
+                        _videoController.value.isPlaying
+                            ? Icons.pause
+                            : Icons.play_arrow,
+                        color: Colors.white,
+                        size: 28,
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : const Center(
+                child: CircularProgressIndicator(color: Color(0xFF6C63FF)),
+              ),
+      ),
+    );
+  }
+
+  Widget _buildStatusBar() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF12121A),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.white10),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.info_outline, color: Color(0xFF6C63FF), size: 14),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                _voiceText.isNotEmpty ? _voiceText : _statusMessage,
+                style: GoogleFonts.spaceMono(
+                  fontSize: 11,
+                  color: Colors.white70,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVoiceSection() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: VoiceButton(
+        isListening: _isListening,
+        onStart: _startListening,
+        onStop: _stopListening,
+      ),
+    );
+  }
+
+  Widget _buildTabBar() {
+    return TabBar(
+      controller: _tabController,
+      labelStyle: GoogleFonts.spaceMono(fontSize: 11, fontWeight: FontWeight.bold),
+      unselectedLabelStyle: GoogleFonts.spaceMono(fontSize: 11),
+      labelColor: const Color(0xFF6C63FF),
+      unselectedLabelColor: Colors.white38,
+      indicatorColor: const Color(0xFF6C63FF),
+      tabs: const [
+        Tab(text: 'QUICK EDIT'),
+        Tab(text: 'TRIM'),
+        Tab(text: 'HISTORY'),
+      ],
+    );
+  }
+
+  Widget _buildTabContent() {
+    return TabBarView(
+      controller: _tabController,
+      children: [
+        QuickEditPanel(onEdit: _applyQuickEdit),
+        TrimPanel(
+          videoPath: _currentVideoPath,
+          onTrim: (start, end) => _applyQuickEdit('trim', {'start': start, 'end': end}),
+        ),
+        CommandHistoryPanel(history: _commandHistory),
+      ],
+    );
+  }
+}
+
+class AppliedCommand {
+  final String description;
+  final String action;
+  final DateTime timestamp;
+  final String ffmpegArgs;
+
+  AppliedCommand({
+    required this.description,
+    required this.action,
+    required this.timestamp,
+    required this.ffmpegArgs,
+  });
+}
+
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'editor_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _pulseController;
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickVideo() async {
+    setState(() => _isLoading = true);
+
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.video,
+        allowMultiple: false,
+      );
+
+      if (result != null && result.files.single.path != null) {
+        if (mounted) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => EditorScreen(videoPath: result.files.single.path!),
+            ),
+          );
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF0A0A0F),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 32, 24, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF6C63FF), Color(0xFF00E5FF)],
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(Icons.auto_fix_high,
+                            color: Colors.white, size: 22),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        'AI Video Editor',
+                        style: GoogleFonts.spaceMono(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ).animate().fadeIn(duration: 600.ms).slideX(begin: -0.2),
+
+                  const SizedBox(height: 8),
+                  Text(
+                    'Powered by Claude AI + FFmpeg',
+                    style: GoogleFonts.spaceMono(
+                      fontSize: 12,
+                      color: const Color(0xFF6C63FF),
+                    ),
+                  ).animate().fadeIn(delay: 200.ms),
+                ],
+              ),
+            ),
+
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Upload button - animated
+                    AnimatedBuilder(
+                      animation: _pulseController,
+                      builder: (context, child) {
+                        return Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(24),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF6C63FF).withOpacity(
+                                  0.3 + 0.2 * _pulseController.value,
+                                ),
+                                blurRadius: 30 + 20 * _pulseController.value,
+                                spreadRadius: 5,
+                              ),
+                            ],
+                          ),
+                          child: child,
+                        );
+                      },
+                      child: GestureDetector(
+                        onTap: _isLoading ? null : _pickVideo,
+                        child: Container(
+                          width: double.infinity,
+                          height: 220,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Color(0xFF1A1A2E),
+                                Color(0xFF16213E),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: const Color(0xFF6C63FF).withOpacity(0.5),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: _isLoading
+                              ? const Center(
+                                  child: CircularProgressIndicator(
+                                    color: Color(0xFF6C63FF),
+                                  ),
+                                )
+                              : Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      width: 72,
+                                      height: 72,
+                                      decoration: BoxDecoration(
+                                        gradient: const LinearGradient(
+                                          colors: [
+                                            Color(0xFF6C63FF),
+                                            Color(0xFF00E5FF)
+                                          ],
+                                        ),
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: const Icon(
+                                        Icons.video_library_rounded,
+                                        color: Colors.white,
+                                        size: 36,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 20),
+                                    Text(
+                                      'TAP TO UPLOAD VIDEO',
+                                      style: GoogleFonts.spaceMono(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                        letterSpacing: 2,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'MP4, MOV, AVI, MKV supported',
+                                      style: GoogleFonts.spaceMono(
+                                        fontSize: 12,
+                                        color: Colors.white38,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ),
+                    ).animate().fadeIn(delay: 400.ms).scale(begin: const Offset(0.9, 0.9)),
+
+                    const SizedBox(height: 40),
+
+                    // Features grid
+                    _FeaturesGrid(),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FeaturesGrid extends StatelessWidget {
+  final List<_Feature> features = const [
+    _Feature(Icons.mic, 'Voice Commands', 'Say what you want'),
+    _Feature(Icons.psychology, 'Claude AI', 'Understands natural language'),
+    _Feature(Icons.movie_creation, 'FFmpeg Engine', 'Real video processing'),
+    _Feature(Icons.save_alt, 'Auto Save', 'Saves to your gallery'),
+  ];
+
+  const _FeaturesGrid();
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisSpacing: 12,
+      mainAxisSpacing: 12,
+      childAspectRatio: 2.2,
+      children: features.asMap().entries.map((e) {
+        return _FeatureTile(feature: e.value)
+            .animate()
+            .fadeIn(delay: Duration(milliseconds: 600 + e.key * 100))
+            .slideY(begin: 0.3);
+      }).toList(),
+    );
+  }
+}
+
+class _Feature {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  const _Feature(this.icon, this.title, this.subtitle);
+}
+
+class _FeatureTile extends StatelessWidget {
+  final _Feature feature;
+  const _FeatureTile({required this.feature});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF12121A),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white10),
+      ),
+      child: Row(
+        children: [
+          Icon(feature.icon, color: const Color(0xFF6C63FF), size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  feature.title,
+                  style: GoogleFonts.spaceMono(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  feature.subtitle,
+                  style: GoogleFonts.spaceMono(
+                    fontSize: 9,
+                    color: Colors.white38,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+import 'package:speech_to_text/speech_to_text.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+class VoiceService {
+  static final SpeechToText _speech = SpeechToText();
+  static bool _isInitialized = false;
+
+  static Future<bool> initialize() async {
+    if (_isInitialized) return true;
+
+    // Request microphone permission
+    final status = await Permission.microphone.request();
+    if (!status.isGranted) return false;
+
+    _isInitialized = await _speech.initialize(
+      onError: (error) => print('Speech error: $error'),
+      onStatus: (status) => print('Speech status: $status'),
+    );
+    return _isInitialized;
+  }
+
+  static Future<void> startListening({
+    required Function(String text) onResult,
+    required Function() onDone,
+    required Function(String error) onError,
+  }) async {
+    if (!_isInitialized) {
+      final ok = await initialize();
+      if (!ok) {
+        onError('Microphone permission denied');
+        return;
+      }
+    }
+
+    if (_speech.isListening) {
+      await _speech.stop();
+    }
+
+    await _speech.listen(
+      onResult: (result) {
+        if (result.finalResult) {
+          onResult(result.recognizedWords);
+          onDone();
+        }
+      },
+      listenFor: const Duration(seconds: 10),
+      pauseFor: const Duration(seconds: 3),
+      partialResults: false,
+      localeId: 'en_US',
+      cancelOnError: true,
+    );
+  }
+
+  static Future<void> stopListening() async {
+    await _speech.stop();
+  }
+
+  static bool get isListening => _speech.isListening;
+  static bool get isAvailable => _isInitialized;
+}
+
+import 'dart:io';
+import 'package:ffmpeg_kit_flutter_full_gpl/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter_full_gpl/ffmpeg_session.dart';
+import 'package:ffmpeg_kit_flutter_full_gpl/return_code.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:image_gallery_saver/image_gallery_saver.dart';
+
+class ProcessingResult {
+  final bool success;
+  final String? outputPath;
+  final String? error;
+  final Duration processingTime;
+
+  ProcessingResult({
+    required this.success,
+    this.outputPath,
+    this.error,
+    required this.processingTime,
+  });
+}
+
+class FFmpegService {
+  static Future<String> _getOutputPath(String suffix) async {
+    final dir = await getTemporaryDirectory();
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    return '${dir.path}/edited_${timestamp}_$suffix.mp4';
+  }
+
+  /// Core processing function - runs any FFmpeg command
+  static Future<ProcessingResult> processVideo({
+    required String inputPath,
+    required String ffmpegArgs,
+    String suffix = 'output',
+    Function(double)? onProgress,
+  }) async {
+    final startTime = DateTime.now();
+    final outputPath = await _getOutputPath(suffix);
+
+    // Build full FFmpeg command
+    // -y = overwrite output, -i = input file
+    final command = '-y -i "$inputPath" $ffmpegArgs "$outputPath"';
+
+    FFmpegSession? session;
+
+    try {
+      session = await FFmpegKit.executeAsync(
+        command,
+        (session) async {
+          // Completion callback
+        },
+        (log) {
+          // Log callback - parse progress
+          if (onProgress != null) {
+            final logMsg = log.getMessage();
+            if (logMsg != null && logMsg.contains('time=')) {
+              // Try to parse progress from FFmpeg output
+              // time=HH:MM:SS.ss format
+              final timeMatch = RegExp(r'time=(\d+):(\d+):(\d+)').firstMatch(logMsg);
+              if (timeMatch != null) {
+                // Rough progress estimation
+                onProgress(0.5); // Simplified
+              }
+            }
+          }
+        },
+        (statistics) {
+          // Statistics callback for real progress
+          if (onProgress != null) {
+            final time = statistics.getTime();
+            if (time > 0) {
+              // Normalize to 0-1 range (rough estimate)
+              final progress = (time / 10000.0).clamp(0.0, 0.95);
+              onProgress(progress);
+            }
+          }
+        },
+      );
+
+      final returnCode = await session.getReturnCode();
+      final processingTime = DateTime.now().difference(startTime);
+
+      if (ReturnCode.isSuccess(returnCode)) {
+        onProgress?.call(1.0);
+        return ProcessingResult(
+          success: true,
+          outputPath: outputPath,
+          processingTime: processingTime,
+        );
+      } else {
+        final logs = await session.getLogsAsString();
+        return ProcessingResult(
+          success: false,
+          error: 'FFmpeg failed: $logs',
+          processingTime: processingTime,
+        );
+      }
+    } catch (e) {
+      return ProcessingResult(
+        success: false,
+        error: 'Exception: $e',
+        processingTime: DateTime.now().difference(startTime),
+      );
+    }
+  }
+
+  /// TRIM: Keep video between startSec and endSec
+  static Future<ProcessingResult> trimVideo({
+    required String inputPath,
+    required double startSec,
+    required double endSec,
+    Function(double)? onProgress,
+  }) async {
+    final duration = endSec - startSec;
+    return processVideo(
+      inputPath: inputPath,
+      ffmpegArgs: '-ss $startSec -t $duration -c:v libx264 -c:a aac',
+      suffix: 'trimmed',
+      onProgress: onProgress,
+    );
+  }
+
+  /// SPEED: Change playback speed (0.5 = slow, 2.0 = fast)
+  static Future<ProcessingResult> changeSpeed({
+    required String inputPath,
+    required double speed,
+    Function(double)? onProgress,
+  }) async {
+    final pts = 1.0 / speed;
+    // atempo supports 0.5-2.0, chain for extremes
+    String audioFilter;
+    if (speed > 2.0) {
+      audioFilter = 'atempo=2.0,atempo=${speed / 2.0}';
+    } else if (speed < 0.5) {
+      audioFilter = 'atempo=0.5,atempo=${speed / 0.5}';
+    } else {
+      audioFilter = 'atempo=$speed';
+    }
+
+    return processVideo(
+      inputPath: inputPath,
+      ffmpegArgs: '-vf "setpts=${pts}*PTS" -af "$audioFilter"',
+      suffix: 'speed',
+      onProgress: onProgress,
+    );
+  }
+
+  /// FILTER: Apply visual filters
+  static Future<ProcessingResult> applyFilter({
+    required String inputPath,
+    required String filterName,
+    Function(double)? onProgress,
+  }) async {
+    final filters = {
+      'grayscale': 'hue=s=0',
+      'vintage': 'curves=vintage',
+      'warm': 'colorbalance=rs=0.3:gs=0.1:bs=-0.1',
+      'cool': 'colorbalance=rs=-0.1:gs=0.1:bs=0.3',
+      'vivid': 'eq=saturation=2.0:contrast=1.1',
+      'fade': 'eq=brightness=0.1:contrast=0.8:saturation=0.7',
+      'cinematic': 'eq=contrast=1.3:saturation=0.85,vignette',
+      'blur': 'boxblur=10:1',
+      'sharpen': 'unsharp=5:5:1.0',
+      'sepia': 'colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131',
+    };
+
+    final filter = filters[filterName] ?? 'hue=s=0';
+    return processVideo(
+      inputPath: inputPath,
+      ffmpegArgs: '-vf "$filter"',
+      suffix: filterName,
+      onProgress: onProgress,
+    );
+  }
+
+  /// ROTATE video
+  static Future<ProcessingResult> rotateVideo({
+    required String inputPath,
+    required int degrees,
+    Function(double)? onProgress,
+  }) async {
+    final transposeMap = {90: '1', 180: '2,transpose=2', 270: '2'};
+    final transpose = transposeMap[degrees] ?? '1';
+    return processVideo(
+      inputPath: inputPath,
+      ffmpegArgs: '-vf "transpose=$transpose"',
+      suffix: 'rotated',
+      onProgress: onProgress,
+    );
+  }
+
+  /// FLIP video
+  static Future<ProcessingResult> flipVideo({
+    required String inputPath,
+    required bool horizontal,
+    Function(double)? onProgress,
+  }) async {
+    final flip = horizontal ? 'hflip' : 'vflip';
+    return processVideo(
+      inputPath: inputPath,
+      ffmpegArgs: '-vf "$flip"',
+      suffix: 'flipped',
+      onProgress: onProgress,
+    );
+  }
+
+  /// MUTE: Remove audio
+  static Future<ProcessingResult> muteVideo({
+    required String inputPath,
+    Function(double)? onProgress,
+  }) async {
+    return processVideo(
+      inputPath: inputPath,
+      ffmpegArgs: '-an -c:v copy',
+      suffix: 'muted',
+      onProgress: onProgress,
+    );
+  }
+
+  /// REVERSE video
+  static Future<ProcessingResult> reverseVideo({
+    required String inputPath,
+    Function(double)? onProgress,
+  }) async {
+    return processVideo(
+      inputPath: inputPath,
+      ffmpegArgs: '-vf reverse -af areverse',
+      suffix: 'reversed',
+      onProgress: onProgress,
+    );
+  }
+
+  /// ADD TEXT overlay
+  static Future<ProcessingResult> addText({
+    required String inputPath,
+    required String text,
+    String position = 'center',
+    int fontSize = 48,
+    String color = 'white',
+    Function(double)? onProgress,
+  }) async {
+    final posMap = {
+      'center': 'x=(w-text_w)/2:y=(h-text_h)/2',
+      'top': 'x=(w-text_w)/2:y=50',
+      'bottom': 'x=(w-text_w)/2:y=h-text_h-50',
+    };
+    final pos = posMap[position] ?? posMap['center']!;
+    final escapedText = text.replaceAll("'", "\\'").replaceAll(':', '\\:');
+
+    return processVideo(
+      inputPath: inputPath,
+      ffmpegArgs:
+          '-vf "drawtext=text=\'$escapedText\':fontsize=$fontSize:fontcolor=$color:$pos:shadowcolor=black:shadowx=2:shadowy=2"',
+      suffix: 'text',
+      onProgress: onProgress,
+    );
+  }
+
+  /// BRIGHTNESS / CONTRAST / SATURATION
+  static Future<ProcessingResult> adjustEqualization({
+    required String inputPath,
+    double brightness = 0,
+    double contrast = 1.0,
+    double saturation = 1.0,
+    Function(double)? onProgress,
+  }) async {
+    return processVideo(
+      inputPath: inputPath,
+      ffmpegArgs:
+          '-vf "eq=brightness=$brightness:contrast=$contrast:saturation=$saturation"',
+      suffix: 'adjusted',
+      onProgress: onProgress,
+    );
+  }
+
+  /// Run ANY raw FFmpeg args (from AI command)
+  static Future<ProcessingResult> runRawCommand({
+    required String inputPath,
+    required String ffmpegArgs,
+    Function(double)? onProgress,
+  }) async {
+    return processVideo(
+      inputPath: inputPath,
+      ffmpegArgs: ffmpegArgs,
+      suffix: 'ai_edit',
+      onProgress: onProgress,
+    );
+  }
+
+  /// Save to gallery
+  static Future<bool> saveToGallery(String filePath) async {
+    try {
+      final result = await ImageGallerySaver.saveFile(filePath);
+      return result['isSuccess'] == true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// Get video duration in seconds
+  static Future<double?> getVideoDuration(String inputPath) async {
+    try {
+      final session = await FFmpegKit.execute(
+        '-i "$inputPath" 2>&1 | grep Duration',
+      );
+      final output = await session.getOutput();
+      if (output != null) {
+        final match = RegExp(r'Duration: (\d+):(\d+):(\d+)\.(\d+)').firstMatch(output);
+        if (match != null) {
+          final h = int.parse(match.group(1)!);
+          final m = int.parse(match.group(2)!);
+          final s = int.parse(match.group(3)!);
+          return (h * 3600 + m * 60 + s).toDouble();
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+}
+
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+class VideoCommand {
+  final String action;
+  final Map<String, dynamic> params;
+  final String ffmpegCommand;
+  final String humanDescription;
+
+  VideoCommand({
+    required this.action,
+    required this.params,
+    required this.ffmpegCommand,
+    required this.humanDescription,
+  });
+}
+
+class AICommandService {
+  // ⚠️ REPLACE WITH YOUR CLAUDE API KEY
+  static const String _apiKey = 'YOUR_CLAUDE_API_KEY_HERE';
+  static const String _apiUrl = 'https://api.anthropic.com/v1/messages';
+
+  static const String _systemPrompt = '''
+You are an expert video editor AI. The user gives you voice commands describing what they want to do to a video.
+
+Your job: Convert the voice command into:
+1. An action type (one of: trim, cut, speed, filter, text, rotate, flip, brightness, contrast, blur, mute, reverse)
+2. Parameters for that action
+3. The EXACT FFmpeg command arguments (not the full command, just the filter/options part)
+4. A human-readable description of what will happen
+
+Respond ONLY with valid JSON in this exact format:
+{
+  "action": "filter",
+  "params": {"filter_name": "vintage"},
+  "ffmpeg_args": "-vf curves=vintage",
+  "description": "Apply vintage color grading to make the video look old-school"
+}
+
+FFmpeg reference for common operations:
+- Trim from 0s to 10s: "-ss 0 -t 10"
+- Speed up 2x: "-vf setpts=0.5*PTS -af atempo=2.0"
+- Slow down 0.5x: "-vf setpts=2.0*PTS -af atempo=0.5"
+- Grayscale: "-vf hue=s=0"
+- Vintage: "-vf curves=vintage"
+- Brightness +0.2: "-vf eq=brightness=0.2"
+- Contrast +1.5: "-vf eq=contrast=1.5"
+- Blur: "-vf boxblur=10:1"
+- Rotate 90: "-vf transpose=1"
+- Flip horizontal: "-vf hflip"
+- Flip vertical: "-vf vflip"
+- Mute audio: "-an"
+- Reverse: "-vf reverse -af areverse"
+- Add text "Hello": "-vf drawtext=text=Hello:fontsize=48:fontcolor=white:x=(w-text_w)/2:y=(h-text_h)/2"
+- Remove first 5 seconds: "-ss 5"
+- Keep only first 30 seconds: "-t 30"
+- Sharpen: "-vf unsharp=5:5:1.0"
+- Saturate more: "-vf eq=saturation=2.0"
+- Vignette effect: "-vf vignette"
+
+Be smart about interpreting natural language. Examples:
+- "make it black and white" → grayscale
+- "speed it up" → 2x speed
+- "add my name John" → drawtext with John
+- "cut the first 10 seconds" → trim starting at 10s
+- "make it look cinematic" → contrast + slight vignette
+- "remove the sound" → mute audio
+''';
+
+  static Future<VideoCommand?> interpretCommand(String voiceCommand) async {
+    try {
+      final response = await http.post(
+        Uri.parse(_apiUrl),
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': _apiKey,
+          'anthropic-version': '2023-06-01',
+        },
+        body: jsonEncode({
+          'model': 'claude-sonnet-4-20250514',
+          'max_tokens': 500,
+          'system': _systemPrompt,
+          'messages': [
+            {
+              'role': 'user',
+              'content': 'Voice command: "$voiceCommand"'
+            }
+          ],
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final text = data['content'][0]['text'] as String;
+        
+        // Clean JSON if wrapped in markdown
+        String cleanJson = text.trim();
+        if (cleanJson.startsWith('```')) {
+          cleanJson = cleanJson
+              .replaceFirst(RegExp(r'```json?\n?'), '')
+              .replaceFirst(RegExp(r'\n?```$'), '');
+        }
+
+        final parsed = jsonDecode(cleanJson);
+        return VideoCommand(
+          action: parsed['action'] ?? 'unknown',
+          params: Map<String, dynamic>.from(parsed['params'] ?? {}),
+          ffmpegCommand: parsed['ffmpeg_args'] ?? '',
+          humanDescription: parsed['description'] ?? 'Processing video...',
+        );
+      } else {
+        throw Exception('API Error: ${response.statusCode} - ${response.body}');
+      }
+    } catch (e) {
+      // Fallback: basic local command parsing if API fails
+      return _localFallback(voiceCommand);
+    }
+  }
+
+  // Basic fallback parser if no internet / no API key
+  static VideoCommand? _localFallback(String command) {
+    final lower = command.toLowerCase();
+    
+    if (lower.contains('black and white') || lower.contains('grayscale')) {
+      return VideoCommand(
+        action: 'filter',
+        params: {'filter': 'grayscale'},
+        ffmpegCommand: '-vf hue=s=0',
+        humanDescription: 'Converting to black and white',
+      );
+    } else if (lower.contains('speed up') || lower.contains('faster') || lower.contains('2x')) {
+      return VideoCommand(
+        action: 'speed',
+        params: {'speed': 2.0},
+        ffmpegCommand: '-vf setpts=0.5*PTS -af atempo=2.0',
+        humanDescription: 'Speeding up video 2x',
+      );
+    } else if (lower.contains('slow') || lower.contains('0.5x')) {
+      return VideoCommand(
+        action: 'speed',
+        params: {'speed': 0.5},
+        ffmpegCommand: '-vf setpts=2.0*PTS -af atempo=0.5',
+        humanDescription: 'Slowing down video to 0.5x',
+      );
+    } else if (lower.contains('blur')) {
+      return VideoCommand(
+        action: 'filter',
+        params: {'filter': 'blur'},
+        ffmpegCommand: '-vf boxblur=10:1',
+        humanDescription: 'Applying blur effect',
+      );
+    } else if (lower.contains('mute') || lower.contains('no sound') || lower.contains('remove audio')) {
+      return VideoCommand(
+        action: 'mute',
+        params: {},
+        ffmpegCommand: '-an',
+        humanDescription: 'Removing audio from video',
+      );
+    } else if (lower.contains('rotate')) {
+      return VideoCommand(
+        action: 'rotate',
+        params: {'degrees': 90},
+        ffmpegCommand: '-vf transpose=1',
+        humanDescription: 'Rotating video 90 degrees',
+      );
+    } else if (lower.contains('reverse')) {
+      return VideoCommand(
+        action: 'reverse',
+        params: {},
+        ffmpegCommand: '-vf reverse -af areverse',
+        humanDescription: 'Reversing video playback',
+      );
+    } else if (lower.contains('vintage') || lower.contains('old')) {
+      return VideoCommand(
+        action: 'filter',
+        params: {'filter': 'vintage'},
+        ffmpegCommand: '-vf curves=vintage',
+        humanDescription: 'Applying vintage effect',
+      );
+    } else if (lower.contains('bright')) {
+      return VideoCommand(
+        action: 'brightness',
+        params: {'value': 0.2},
+        ffmpegCommand: '-vf eq=brightness=0.2',
+        humanDescription: 'Increasing brightness',
+      );
+    } else if (lower.contains('flip')) {
+      return VideoCommand(
+        action: 'flip',
+        params: {},
+        ffmpegCommand: '-vf hflip',
+        humanDescription: 'Flipping video horizontally',
+      );
+    }
+    
+    return null;
+  }
+}
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'screens/home_screen.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Force portrait + landscape support
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ]);
+
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light,
+    systemNavigationBarColor: Color(0xFF0A0A0F),
+  ));
+
+  runApp(const AIVideoEditorApp());
+}
+
+class AIVideoEditorApp extends StatelessWidget {
+  const AIVideoEditorApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'AI Video Editor',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: const ColorScheme.dark(
+          primary: Color(0xFF6C63FF),
+          secondary: Color(0xFF00E5FF),
+          surface: Color(0xFF12121A),
+          background: Color(0xFF0A0A0F),
+          onPrimary: Colors.white,
+          onSecondary: Colors.black,
+        ),
+        scaffoldBackgroundColor: const Color(0xFF0A0A0F),
+        useMaterial3: true,
+      ),
+      home: const HomeScreen(),
+    );
+  }
+}
+
+name: ai_video_editor
+description: AI-powered video editor with voice commands and FFmpeg processing
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # Video & Media
+  ffmpeg_kit_flutter_full_gpl: ^6.0.3
+  file_picker: ^8.0.3
+  video_player: ^2.8.2
+  image_gallery_saver: ^2.0.3
+  path_provider: ^2.1.2
+  
+  # Voice Recognition
+  speech_to_text: ^6.6.0
+  permission_handler: ^11.3.0
+  
+  # AI
+  http: ^1.2.1
+  
+  # UI
+  cupertino_icons: ^1.0.6
+  lottie: ^3.0.0
+  flutter_animate: ^4.5.0
+  google_fonts: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/
